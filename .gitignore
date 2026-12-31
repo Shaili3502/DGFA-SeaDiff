@@ -31,8 +31,9 @@ data/test/hist/*
 staged/
 dataset/
 
-# Heavy outputs, logs, and local archives/packages
-results/
+# Heavy outputs, logs, and local archives/packages (keep lightweight metrics in results/revisions/)
+results/*
+!results/revisions/
 export_packages/
 logs/
 *.log

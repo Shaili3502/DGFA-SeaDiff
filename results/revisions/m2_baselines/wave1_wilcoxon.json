@@ -1,0 +1,43 @@
+{
+  "summaries": [
+    "run1_A0_seadiff_multidomain_ddim10",
+    "run2_DGFA_M_multidomain_ddim10",
+    "run3_DGFA_M_supervised_1step"
+  ],
+  "wilcoxon": {
+    "UIEB_test100": {
+      "run1_A0_seadiff_multidomain_ddim10_vs_run2_DGFA_M_multidomain_ddim10": {
+        "delta": 2.440985970122843,
+        "W": 895.0,
+        "p": 2.0889377499443588e-08
+      },
+      "run1_A0_seadiff_multidomain_ddim10_vs_run3_DGFA_M_supervised_1step": {
+        "delta": 2.631537877745903,
+        "W": 705.0,
+        "p": 3.905682059423199e-10
+      },
+      "run2_DGFA_M_multidomain_ddim10_vs_run3_DGFA_M_supervised_1step": {
+        "delta": 0.19055190762306007,
+        "W": 2304.0,
+        "p": 0.4473324208168965
+      }
+    },
+    "EUVP_491_dedup": {
+      "run1_A0_seadiff_multidomain_ddim10_vs_run2_DGFA_M_multidomain_ddim10": {
+        "delta": 0.7266957148698951,
+        "W": 41170.0,
+        "p": 9.888271164451007e-10
+      },
+      "run1_A0_seadiff_multidomain_ddim10_vs_run3_DGFA_M_supervised_1step": {
+        "delta": 1.3773903011162498,
+        "W": 25950.0,
+        "p": 6.658801596573841e-28
+      },
+      "run2_DGFA_M_multidomain_ddim10_vs_run3_DGFA_M_supervised_1step": {
+        "delta": 0.6506945862463547,
+        "W": 39375.0,
+        "p": 2.3593876600218833e-11
+      }
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "train_count": 10634,
+  "splits": {
+    "UIEB_test100": {
+      "exact_duplicates": [],
+      "near_duplicates_dhash_le2": [
+        "917_img_.png",
+        "922_img_.png"
+      ],
+      "excluded_all": [
+        "917_img_.png",
+        "922_img_.png"
+      ],
+      "excluded_count": 2
+    },
+    "EUVP_dark_test": {
+      "exact_duplicates": [
+        "273632_n01978455_65.JPEG",
+        "273825_n02526121_8015.JPEG",
+        "273877_n01985128_15754.JPEG"
+      ],
+      "near_duplicates_dhash_le2": [
+        "273550_n01914609_9295.JPEG",
+        "273587_n01914609_10578.JPEG",
+        "273589_n01914609_563.JPEG",
+        "273632_n01978455_65.JPEG",
+        "273673_00032998.jpg",
+        "273699_n01914609_4866.JPEG",
+        "273825_n02526121_8015.JPEG",
+        "273877_n01985128_15754.JPEG",
+        "273898_00004162.jpg",
+        "273959_n01914609_8022.JPEG",
+        "273973_00028324.jpg",
+        "274002_n01914609_1620.JPEG"
+      ],
+      "excluded_all": [
+        "273550_n01914609_9295.JPEG",
+        "273587_n01914609_10578.JPEG",
+        "273589_n01914609_563.JPEG",
+        "273632_n01978455_65.JPEG",
+        "273673_00032998.jpg",
+        "273699_n01914609_4866.JPEG",
+        "273825_n02526121_8015.JPEG",
+        "273877_n01985128_15754.JPEG",
+        "273898_00004162.jpg",
+        "273959_n01914609_8022.JPEG",
+        "273973_00028324.jpg",
+        "274002_n01914609_1620.JPEG"
+      ],
+      "excluded_count": 12
+    },
+    "EUVP_imagenet_test": {
+      "exact_duplicates": [
+        "n02607072_702.jpg",
+        "n02607072_784.jpg"
+      ],
+      "near_duplicates_dhash_le2": [
+        "n02607072_6070.jpg",
+        "n02607072_6243.jpg",
+        "n02607072_676.jpg",
+        "n02607072_68.jpg",
+        "n02607072_6882.jpg",
+        "n02607072_702.jpg",
+        "n02607072_744.jpg",
+        "n02607072_7727.jpg",
+        "n02607072_784.jpg",
+        "n02607072_862.jpg",
+        "n02607072_99.jpg"
+      ],
+      "excluded_all": [
+        "n02607072_6070.jpg",
+        "n02607072_6243.jpg",
+        "n02607072_676.jpg",
+        "n02607072_68.jpg",
+        "n02607072_6882.jpg",
+        "n02607072_702.jpg",
+        "n02607072_744.jpg",
+        "n02607072_7727.jpg",
+        "n02607072_784.jpg",
+        "n02607072_862.jpg",
+        "n02607072_99.jpg"
+      ],
+      "excluded_count": 11
+    },
+    "EUVP_scenes_test": {
+      "exact_duplicates": [],
+      "near_duplicates_dhash_le2": [
+        "im_u924_.jpg"
+      ],
+      "excluded_all": [
+        "im_u924_.jpg"
+      ],
+      "excluded_count": 1
+    },
+    "UIEB_chall60": {
+      "exact_duplicates": [],
+      "near_duplicates_dhash_le2": [],
+      "excluded_all": [],
+      "excluded_count": 0
+    },
+    "U45_eval": {
+      "exact_duplicates": [],
+      "near_duplicates_dhash_le2": [
+        "26.png",
+        "31.png",
+        "32.png",
+        "33.png",
+        "34.png",
+        "35.png",
+        "36.png",
+        "38.png",
+        "39.png",
+        "40.png",
+        "41.png",
+        "42.png",
+        "43.png"
+      ],
+      "excluded_all": [
+        "26.png",
+        "31.png",
+        "32.png",
+        "33.png",
+        "34.png",
+        "35.png",
+        "36.png",
+        "38.png",
+        "39.png",
+        "40.png",
+        "41.png",
+        "42.png",
+        "43.png"
+      ],
+      "excluded_count": 13
+    }
+  }
+}

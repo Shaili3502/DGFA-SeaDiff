@@ -55,6 +55,7 @@ DGFA-SeaDiff/
 ├── docs/                       # Architecture notes, PROJECT_GUIDE.md, REVISION_PLAN.md
 ├── loss/                       # MSE, VGG perceptual, and color losses
 ├── models/                     # DGFA U-Net, DPE, conditioning blocks, diffusion & DPM-Solver++
+├── results/revisions/          # Reproducible benchmark, ablation, and audit metrics (CSV/JSON)
 ├── src/                        # Config loader, trainer (blind val + cosine LR + resume), checkpointing
 ├── tests/                      # Unit & robustness test suite (pytest)
 ├── tools/                      # Master GPU queue, blind eval, latency benchmark, figure builders
