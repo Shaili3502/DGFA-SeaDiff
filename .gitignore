@@ -1,0 +1,61 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.env
+
+# Virtual environments
+venv/
+.venv/
+
+# Model checkpoints & weights (upload via GitHub Releases / Zenodo)
+*.pth
+*.pt
+*.ckpt
+checkpoints/
+
+# Datasets & staged files
+data/train/input/*
+data/train/gt/*
+data/train/depth/*
+data/train/hist/*
+data/test/input/*
+data/test/gt/*
+data/test/depth/*
+data/test/hist/*
+!data/**/.gitkeep
+staged/
+dataset/
+
+# Heavy outputs, logs, and local archives/packages
+results/
+export_packages/
+logs/
+*.log
+*.zip
+*.tar.gz
+wandb/
+runs/
+delete/
+_archive/
+
+# LaTeX manuscript packages & build artifacts (kept locally, not tracked on GitHub)
+paper/
+overleaf_submission/
+
+# Local checkpoint bundles (upload via GitHub Releases / Zenodo)
+DGFA-SeaDiff-best-checkpoints-wave1/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

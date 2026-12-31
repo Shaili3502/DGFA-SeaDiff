@@ -1,0 +1,143 @@
+# Final config: DGFA-SeaDiff (A6) — UIEB + EUVP-Scenes [+ SUIM-E when GT available]
+# Status: SUIM-E BLOCKED (see below) — this config currently trains UIEB+EUVP
+#   (= run_A6_paper data) under the FINAL protocol (ckpt 5000 / val 20000).
+#   Do NOT use for the old run; OUTPUT_DIR is fresh (results/run_A6_final) so
+#   old results under results/run_A6_paper are never overwritten.
+#
+# Paper Plan A train (verified):
+#   staged/UIEB_train790      (790 pairs:  input/label/depth/histo, exact-name pairing)
+#   staged/EUVP_scenes_train  (2085 pairs: input/label/depth/histo, exact-name pairing)
+#   Total active = 2875 pairs (ConcatDataset via data.data.build_dataset).
+# FR val: staged/UIEB_test100 (100 pairs).
+# FR test (held out, never train): staged/UIEB_test100 + staged/EUVP_test515.
+# NR test (held out): staged/UIEB_chall60 + staged/U45_eval.
+#
+# SUIM-E — BLOCKED, DO NOT ENABLE until resolved:
+#   Raw extract present: dataset/SUIM-E/train_val (1525 JPG, flat, single side:
+#     d_r=213 f_r=989 n_l=92 w_r=231) + dataset/SUIM-E/test (110 JPG:
+#     d_r=23 f_r=51 n_l=15 w_r=21). These are natural photos (60k+ unique
+#     colours), NOT masks — but there is NO paired enhancement reference (GT)
+#     for any of the 1635 images. Official SUIM-E (Qi et al. SGUIE-Net 2022,
+#     trentqq/SUIM-E) ships each degraded image with a hand-picked enhancement
+#     reference (+ 8-class mask); neither references nor masks are present here.
+#   SeaDiff training requires exact input==label==depth==histo filename pairs
+#     (data.data.UIEData raises FileNotFoundError otherwise). Using input as its
+#     own GT, or masks as GT, would be scientifically invalid — NOT done.
+#   To unblock: obtain official SUIM-E references, stage as
+#     staged/SUIM-E_train1525/{input,label,depth,histo} (depth/histo via
+#     tools/prepare_dataset.py), keep dataset/SUIM-E/test (110) fully held out,
+#     then uncomment the SUIM-E root below. Expected final train ≈ 2875 + 1525
+#     (minus any val holdout taken from SUIM-E train_val per project method).
+#
+# Paper hyperparams: TIMESTEPS 1000, linear beta 1e-6->0.02 (schedule/schedule.py),
+#   AdamW lr 0.0001, batch 5, 400K iters, 336x336, Depth-Anything depth precomputed.
+# URanker (NR) NOT implemented (utils/metrics.py) — report UCIQE/UIQM only.
+
+IMAGE_SIZE : [336, 336]
+CHANNEL_X : 3
+CHANNEL_Y : 3
+TIMESTEPS : 1000
+SCHEDULE : 'linear'
+MODEL_CHANNELS : 32
+NUM_RESBLOCKS : 1
+CHANNEL_MULT : [1, 2, 3, 4]
+NUM_HEADS : 1
+DPT_PRETRAINED_WEIGHT: ' '
+MODE : 1
+PRE_ORI : 'True'
+MODEL_TYPE : 'dgfa'
+SEED : 0
+
+# --- DGFA architecture flags (full A6, unchanged) ---
+USE_DEGRADATION_ENCODER : 'True'
+USE_DEGRADATION_FILM : 'True'
+USE_CROSS_ATTENTION : 'True'
+USE_FREQUENCY_BLOCK : 'True'
+USE_FREQUENCY_BRANCH : 'True'
+USE_DEPTH_DEGRADATION_ATTENTION : 'True'
+USE_DEPTH_ATTENTION : 'True'
+USE_GATED_SKIP : 'True'
+ATTENTION_HEADS : 4
+ATTENTION_LEVELS : [2, 3]
+PREDICT_RESIDUAL : 'False'
+USE_FAST_A : 'True'
+
+# --- Multi-dataset configuration (FINAL protocol) ---
+DATASETS:
+  TRAIN:
+    - staged/UIEB_train790
+    - staged/EUVP_scenes_train
+    # SUIM-E (BLOCKED — see header; uncomment only after references staged):
+    # - staged/SUIM-E_train1525
+    # Full-scene alternative (leaks scenes_test into train; ablations only):
+    # - staged/EUVP_scenes_test
+    # Extended EUVP (beyond paper; uncomment to train Dark+ImageNet+Scenes):
+    # - staged/EUVP_dark_train
+    # - staged/EUVP_imagenet_train
+  VAL:
+    - staged/UIEB_test100
+
+# train (legacy fallback — DATASETS above takes priority)
+PATH_IMG : ' '
+PATH_GT : ' '
+PATH_GT_DEPTH : ' '
+PATH_IMG_HIST: ' '
+BATCH_SIZE : 5
+NUM_WORKERS : 4
+PIN_MEMORY : 'False'
+PERSISTENT_WORKERS : 'False'
+PREFETCH_FACTOR : 2
+GRAD_CLIP_NORM : 1.0
+USE_AMP : 'False'
+AMP_DTYPE : 'bf16'
+COMPILE_MODEL : 'False'
+ITERATION_MAX : 400000
+LR : 0.0001
+LOSS : 'L2'
+EMA_EVERY : 100
+START_EMA : 2000
+SAVE_MODEL_EVERY : 5000
+VALIDATE_EVERY : 20000
+VAL_METRIC : 'psnr'
+EMA: 'False'
+CONTINUE_TRAINING : 'False'
+CONTINUE_TRAINING_STEPS :
+
+PRETRAINED_PATH_BETA_PREDICTOR: ' '
+PRETRAINED_PATH_DEPTH_ESTIMATOR : ' '
+PRETRAINED_PATH_DENOISER: ' '
+
+WEIGHT_SAVE_PATH : 'checkpoints'
+TRAIN_PATH : 'train'
+TEST_PATH : 'test'
+VIS_PATH : 'vis'
+BETA_LOSS : 50
+HIGH_LOW_FREQ : 'False'
+OUTPUT_DIR: 'results/run_A6_final'
+
+# loss (baseline rec + perceptual, unchanged)
+USE_PERCEPTUAL_LOSS : 'True'
+PERCEPTUAL_WEIGHT : 0.1
+USE_FREQUENCY_LOSS : 'False'
+FREQUENCY_WEIGHT : 0.05
+USE_COLOR_LOSS : 'False'
+COLOR_WEIGHT : 0.05
+USE_EDGE_LOSS : 'False'
+EDGE_WEIGHT : 0.05
+
+# test (MODE 0 overrides; canonical CLI uses tools/evaluate.py --val_dir instead)
+NATIVE_RESOLUTION : 'False'
+DPM_SOLVER : 'False'
+DPM_STEP : 20
+SAMPLE_STEPS :
+BATCH_SIZE_VAL : 1
+PATH_TEST_IMG : 'staged/UIEB_test100/input'
+PATH_TEST_GT : 'staged/UIEB_test100/label'
+PATH_TEST_GT_DEPTH : 'staged/UIEB_test100/depth'
+PATH_TEST_IMG_HIST: 'staged/UIEB_test100/histo'
+
+TEST_PATH : 'test'
+VIS_PATH: 'vis'
+
+# H100 scale-up overrides (do NOT use for paper-fidelity run):
+#   BATCH_SIZE: 16, NUM_WORKERS: 8, PIN_MEMORY: 'True', USE_AMP: 'True'

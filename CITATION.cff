@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or paper, please cite it as below."
+title: "Degradation-Guided Frequency-Adaptive Restoration for Underwater Image Enhancement: Diffusion vs. Single-Step Conditioning"
+authors:
+  - family-names: Chauhan
+    given-names: Shaili
+    affiliation: "Rajkiya Engineering College, Kannauj, India"
+  - family-names: Bajpai
+    given-names: Abhishek
+    affiliation: "Rajkiya Engineering College, Kannauj, India"
+version: 2.0.0
+date-released: 2026-12-31
+license: MIT
+repository-code: "https://github.com/Shaili3502/DGFA-SeaDiff"
+keywords:
+  - underwater image enhancement
+  - conditional diffusion
+  - feature modulation
+  - cross-attention
+  - frequency-adaptive processing

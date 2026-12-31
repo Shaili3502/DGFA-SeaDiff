@@ -1,0 +1,115 @@
+# Candidate 1: A6 + balanced sampling + clean fixed VAL + robust infra.
+# Derived from configs/run_A6_final.yml; ONLY the listed deltas change.
+# Deltas vs run_A6_final.yml:
+#   TRAIN: staged/UIEB_train700 (700) + staged/EUVP_scenes_train1985 (1985) = 2685
+#     (val carve-outs removed; see tools/stage_val_split.py + staged/val_split_manifest.json)
+#   VAL:   staged/UIEB_val90 (90) + staged/EUVP_scenes_val100 (100) = 190
+#     (FIXED, deterministic, disjoint from train AND from held-out tests;
+#      replaces contaminated VAL=[staged/UIEB_test100])
+#   VALIDATE_EVERY: 20000 -> 5000 (early-best resolution)
+#   SAVE_MODEL_EVERY: 5000 (unchanged) + permanent checkpoint_iter_XXXXXX.pt
+#   BALANCED_SAMPLING: 'True' (equal expected draws per train root)
+# Fixed: arch flags, IMAGE_SIZE 336, TIMESTEPS 1000, linear, LR 1e-4 AdamW,
+#   LOSS L2 + perceptual 0.1, BATCH_SIZE 5, SEED 0, test roots, eval protocol.
+# Test roots (DO NOT train/val on these): staged/UIEB_test100, staged/EUVP_test515.
+
+IMAGE_SIZE : [336, 336]
+CHANNEL_X : 3
+CHANNEL_Y : 3
+TIMESTEPS : 1000
+SCHEDULE : 'linear'
+MODEL_CHANNELS : 32
+NUM_RESBLOCKS : 1
+CHANNEL_MULT : [1, 2, 3, 4]
+NUM_HEADS : 1
+DPT_PRETRAINED_WEIGHT: ' '
+MODE : 1
+PRE_ORI : 'True'
+MODEL_TYPE : 'dgfa'
+SEED : 0
+
+# --- DGFA architecture flags (full A6, unchanged) ---
+USE_DEGRADATION_ENCODER : 'True'
+USE_DEGRADATION_FILM : 'True'
+USE_CROSS_ATTENTION : 'True'
+USE_FREQUENCY_BLOCK : 'True'
+USE_FREQUENCY_BRANCH : 'True'
+USE_DEPTH_DEGRADATION_ATTENTION : 'True'
+USE_DEPTH_ATTENTION : 'True'
+USE_GATED_SKIP : 'True'
+ATTENTION_HEADS : 4
+ATTENTION_LEVELS : [2, 3]
+PREDICT_RESIDUAL : 'False'
+USE_FAST_A : 'True'
+
+# --- Multi-dataset configuration (balanced protocol) ---
+DATASETS:
+  TRAIN:
+    - staged/UIEB_train700
+    - staged/EUVP_scenes_train1985
+  VAL:
+    - staged/UIEB_val90
+    - staged/EUVP_scenes_val100
+
+# train (legacy fallback — DATASETS above takes priority)
+PATH_IMG : ' '
+PATH_GT : ' '
+PATH_GT_DEPTH : ' '
+PATH_IMG_HIST: ' '
+BATCH_SIZE : 5
+NUM_WORKERS : 4
+PIN_MEMORY : 'False'
+PERSISTENT_WORKERS : 'False'
+PREFETCH_FACTOR : 2
+GRAD_CLIP_NORM : 1.0
+USE_AMP : 'False'
+AMP_DTYPE : 'bf16'
+COMPILE_MODEL : 'False'
+BALANCED_SAMPLING : 'True'
+ITERATION_MAX : 400000
+LR : 0.0001
+LOSS : 'L2'
+EMA_EVERY : 100
+START_EMA : 2000
+SAVE_MODEL_EVERY : 5000
+VALIDATE_EVERY : 5000
+VAL_METRIC : 'psnr'
+EMA: 'False'
+CONTINUE_TRAINING : 'False'
+CONTINUE_TRAINING_STEPS :
+
+PRETRAINED_PATH_BETA_PREDICTOR: ' '
+PRETRAINED_PATH_DEPTH_ESTIMATOR : ' '
+PRETRAINED_PATH_DENOISER: ' '
+
+WEIGHT_SAVE_PATH : 'checkpoints'
+TRAIN_PATH : 'train'
+TEST_PATH : 'test'
+VIS_PATH : 'vis'
+BETA_LOSS : 50
+HIGH_LOW_FREQ : 'False'
+OUTPUT_DIR: 'results/run_A6_balanced'
+
+# loss (baseline rec + perceptual, unchanged)
+USE_PERCEPTUAL_LOSS : 'True'
+PERCEPTUAL_WEIGHT : 0.1
+USE_FREQUENCY_LOSS : 'False'
+FREQUENCY_WEIGHT : 0.05
+USE_COLOR_LOSS : 'False'
+COLOR_WEIGHT : 0.05
+USE_EDGE_LOSS : 'False'
+EDGE_WEIGHT : 0.05
+
+# test (MODE 0 overrides; canonical CLI uses tools/evaluate.py --val_dir instead)
+NATIVE_RESOLUTION : 'False'
+DPM_SOLVER : 'False'
+DPM_STEP : 20
+SAMPLE_STEPS :
+BATCH_SIZE_VAL : 1
+PATH_TEST_IMG : 'staged/UIEB_test100/input'
+PATH_TEST_GT : 'staged/UIEB_test100/label'
+PATH_TEST_GT_DEPTH : 'staged/UIEB_test100/depth'
+PATH_TEST_IMG_HIST: 'staged/UIEB_test100/histo'
+
+TEST_PATH : 'test'
+VIS_PATH: 'vis'

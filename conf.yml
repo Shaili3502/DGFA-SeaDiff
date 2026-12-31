@@ -1,0 +1,103 @@
+# DGFA-SeaDiff full config. Baseline SeaDiff behaviour is recovered by
+# MODEL_TYPE: seadiff  OR  by setting every USE_* flag to 'False'.
+# model
+IMAGE_SIZE : [336, 336]
+CHANNEL_X : 3
+CHANNEL_Y : 3
+TIMESTEPS : 1000
+SCHEDULE : 'linear'
+MODEL_CHANNELS : 32
+NUM_RESBLOCKS : 1
+CHANNEL_MULT : [1,2,3,4]
+NUM_HEADS : 1
+DPT_PRETRAINED_WEIGHT: ' '
+MODE : 1
+PRE_ORI : 'True'
+MODEL_TYPE : 'dgfa'              # 'seadiff' = original baseline, 'dgfa' = upgraded
+SEED : 0
+
+# --- DGFA architecture flags (each independently ablatable) ---
+USE_DEGRADATION_ENCODER : 'True'
+USE_DEGRADATION_FILM : 'True'
+USE_CROSS_ATTENTION : 'True'
+USE_FREQUENCY_BLOCK : 'True'
+USE_FREQUENCY_BRANCH : 'True'         # alias for backward compatibility
+USE_DEPTH_DEGRADATION_ATTENTION : 'True'
+USE_DEPTH_ATTENTION : 'True'          # alias for backward compatibility
+USE_GATED_SKIP : 'True'
+ATTENTION_HEADS : 4
+ATTENTION_LEVELS : [2, 3]        # deep/low-res stages only (84x84, 42x42 @336)
+PREDICT_RESIDUAL : 'False'       # optional R head: x0 = I + R
+USE_FAST_A : 'True'              # tensor-only ambient light (fast); 'False' = legacy PIL
+
+# --- Multi-dataset configuration (Official SeaDiff structure) ---
+# When specified, DATASETS takes priority and constructs a concatenated dataset
+# across all specified roots using torch.utils.data.ConcatDataset.
+# If DATASETS is commented out or absent, the pipeline falls back to legacy PATH_IMG/PATH_GT paths below.
+# DATASETS:
+#   TRAIN:
+#     - datasets/UIEB/train
+#     - datasets/EUVP/train
+#     - datasets/SUIM-E/train
+#   VAL:
+#     - datasets/UIEB/val
+#     - datasets/EUVP/val
+#     - datasets/SUIM-E/val
+
+# train (legacy / single-dataset fallback)
+PATH_IMG : ' '
+PATH_GT : ' '
+PATH_GT_DEPTH : ' '
+PATH_IMG_HIST: ' '
+BATCH_SIZE : 3
+NUM_WORKERS : 0
+PIN_MEMORY : 'False'
+PERSISTENT_WORKERS : 'False'
+PREFETCH_FACTOR : 2
+GRAD_CLIP_NORM : 1.0
+USE_AMP : 'False'
+AMP_DTYPE : 'bf16'
+COMPILE_MODEL : 'False'
+ITERATION_MAX : 400000
+LR : 0.0001
+LOSS : 'L2'
+EMA_EVERY : 100
+START_EMA : 2000
+SAVE_MODEL_EVERY : 50000
+EMA: 'False'
+CONTINUE_TRAINING : 'False'
+CONTINUE_TRAINING_STEPS :
+
+PRETRAINED_PATH_BETA_PREDICTOR: ' '
+PRETRAINED_PATH_DEPTH_ESTIMATOR : ' '
+PRETRAINED_PATH_DENOISER: ' '
+
+WEIGHT_SAVE_PATH : ' '
+TRAIN_PATH : ' '
+BETA_LOSS : 50
+HIGH_LOW_FREQ : 'False'
+OUTPUT_DIR: ' '
+
+# --- loss upgrade (baseline = rec + perceptual only) ---
+USE_PERCEPTUAL_LOSS : 'True'
+PERCEPTUAL_WEIGHT : 0.1
+USE_FREQUENCY_LOSS : 'False'
+FREQUENCY_WEIGHT : 0.05
+USE_COLOR_LOSS : 'False'
+COLOR_WEIGHT : 0.05
+USE_EDGE_LOSS : 'False'
+EDGE_WEIGHT : 0.05
+
+# test
+NATIVE_RESOLUTION : 'False'
+DPM_SOLVER : 'False'
+DPM_STEP : 20
+SAMPLE_STEPS :              # empty = full TIMESTEPS; e.g. 50/20/10 for fast sampling
+BATCH_SIZE_VAL : 1
+PATH_TEST_IMG : ' '
+PATH_TEST_GT : ' '
+PATH_TEST_GT_DEPTH : ' '
+PATH_TEST_IMG_HIST: ' '
+
+TEST_PATH : ' '
+VIS_PATH: ' '

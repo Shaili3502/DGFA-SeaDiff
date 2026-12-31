@@ -1,0 +1,10 @@
+# DGFA-SeaDiff Dependencies for H100 Linux Cluster and Local Development
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.22.0
+scipy>=1.10.0
+pillow>=9.5.0
+pyyaml>=6.0
+tqdm>=4.65.0
+pytest>=7.0.0
+opencv-python>=4.7.0

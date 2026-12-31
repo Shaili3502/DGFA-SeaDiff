@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dgfa-seadiff"
+version = "1.0.0"
+description = "Degradation-Guided Frequency-Adaptive Diffusion for Underwater Image Enhancement"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "numpy>=1.22.0",
+    "scipy>=1.10.0",
+    "Pillow>=9.5.0",
+    "PyYAML>=6.0",
+    "tqdm>=4.65.0",
+    "opencv-python>=4.7.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0.0"]
+
+[tool.setuptools.packages.find]
+include = ["models*", "src*", "tools*", "utils*", "loss*", "data*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

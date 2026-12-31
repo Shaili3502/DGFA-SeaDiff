@@ -1,0 +1,142 @@
+# A7 Full-EUVP run: UIEB + Dark + ImageNet + Scenes ("Full-EUVP DGFA-SeaDiff experiment").
+# Derived from configs/run_A6_improved.yml; ONLY dataset/validation/output deltas:
+#   TRAIN: staged/UIEB_train700 (700) + staged/EUVP_dark_train_A7 (4768)
+#          + staged/EUVP_imagenet_train_A7 (3181) + staged/EUVP_scenes_train1985 (1985)
+#          = 10634 (see staged/val_split_A7_manifest.json for split method/counts)
+#   VAL:   staged/UIEB_val90 (90) + staged/EUVP_dark_val_A7 (530)
+#          + staged/EUVP_imagenet_val_A7 (354) + staged/EUVP_scenes_val100 (100)
+#          = 1074, per-domain PSNR/SSIM logged; selection on overall clean-val PSNR
+#   OUTPUT_DIR: results/run_A7_all_EUVP (fresh; A6 dirs untouched)
+#   CONTINUE_TRAINING: 'False'; fresh start at iteration 0; NO A6 checkpoint reuse.
+# Architecture, losses (L2+perc 0.1+color 0.05), AdamW lr 1e-4, batch 5, 336px,
+# sampler (balanced), hflip aug, 5K/5K cadence, seed 0: ALL IDENTICAL to A6-improved.
+# Test roots, NEVER train/val (evaluated separately post-training, never E515-only):
+#   staged/UIEB_test100, staged/EUVP_dark_test, staged/EUVP_imagenet_test,
+#   staged/EUVP_scenes_test.
+# (A6-improved provenance notes retained below for the shared settings.)
+# Deltas vs run_A6_balanced.yml:
+#   USE_COLOR_LOSS: 'False' -> 'True' (COLOR_WEIGHT 0.05; perceptual stays 0.1 dominant)
+#     Rationale: domain-specific GT color grading (scenes GT red 0.282 vs dark GT red
+#     0.437); channel-mean + gray-world balance penalty targets residual color-cast.
+#     Verified: changes CombinedLoss total (see analysis/short_run_evidence.md).
+#   USE_AUGMENT_HFLIP: NEW 'True' (paired hflip p=0.5, train only, deterministic per
+#     (seed, idx); GT+depth flipped identically; histo intentionally NOT flipped:
+#     precomputed RGBuv global histogram is flip-invariant, flipping its image would
+#     corrupt bin layout; photometric aug rejected (would invalidate precomputed histo).
+#     See data/data.py::UIEData + analysis/short_run_evidence.md).
+#   TRAIN_LOG_EVERY: NEW 100 (dense metrics/training_history.csv + .json; 4000 rows/400K)
+#   OUTPUT_DIR: results/run_A6_balanced -> results/run_A6_improved (fresh; never mixes
+#     with run_A6_final or run_A6_balanced).
+# Fixed (identical to balanced): arch flags (full A6), IMAGE_SIZE 336, TIMESTEPS 1000,
+#   linear schedule, LR 1e-4 AdamW (no scheduler), LOSS L2 + perceptual 0.1, BATCH_SIZE 5,
+#   SEED 0, TRAIN 2685 (700+1985), VAL 190 (90+100, fixed/disjoint), SAVE 5K / VAL 5K,
+#   BALANCED_SAMPLING True, EMA False, AMP False, grad-clip 1.0, eval protocol.
+# Test roots (DO NOT train/val on these): staged/UIEB_test100, staged/EUVP_test515.
+# VAL roots (fixed, disjoint from train AND tests): staged/UIEB_val90, staged/EUVP_scenes_val100.
+
+IMAGE_SIZE : [336, 336]
+CHANNEL_X : 3
+CHANNEL_Y : 3
+TIMESTEPS : 1000
+SCHEDULE : 'linear'
+MODEL_CHANNELS : 32
+NUM_RESBLOCKS : 1
+CHANNEL_MULT : [1, 2, 3, 4]
+NUM_HEADS : 1
+DPT_PRETRAINED_WEIGHT: ' '
+MODE : 1
+PRE_ORI : 'True'
+MODEL_TYPE : 'dgfa'
+SEED : 0
+
+# --- DGFA architecture flags (full A6, unchanged) ---
+USE_DEGRADATION_ENCODER : 'True'
+USE_DEGRADATION_FILM : 'True'
+USE_CROSS_ATTENTION : 'True'
+USE_FREQUENCY_BLOCK : 'True'
+USE_FREQUENCY_BRANCH : 'True'
+USE_DEPTH_DEGRADATION_ATTENTION : 'True'
+USE_DEPTH_ATTENTION : 'True'
+USE_GATED_SKIP : 'True'
+ATTENTION_HEADS : 4
+ATTENTION_LEVELS : [2, 3]
+PREDICT_RESIDUAL : 'False'
+USE_FAST_A : 'True'
+
+# --- Multi-dataset configuration (improved protocol) ---
+DATASETS:
+  TRAIN:
+    - staged/UIEB_train700
+    - staged/EUVP_dark_train_A7
+    - staged/EUVP_imagenet_train_A7
+    - staged/EUVP_scenes_train1985
+  VAL:
+    - staged/UIEB_val90
+    - staged/EUVP_dark_val_A7
+    - staged/EUVP_imagenet_val_A7
+    - staged/EUVP_scenes_val100
+
+# train (legacy fallback — DATASETS above takes priority)
+PATH_IMG : ' '
+PATH_GT : ' '
+PATH_GT_DEPTH : ' '
+PATH_IMG_HIST: ' '
+BATCH_SIZE : 5
+NUM_WORKERS : 4
+PIN_MEMORY : 'False'
+PERSISTENT_WORKERS : 'False'
+PREFETCH_FACTOR : 2
+GRAD_CLIP_NORM : 1.0
+USE_AMP : 'False'
+AMP_DTYPE : 'bf16'
+COMPILE_MODEL : 'False'
+BALANCED_SAMPLING : 'True'
+USE_AUGMENT_HFLIP : 'True'
+TRAIN_LOG_EVERY : 100
+ITERATION_MAX : 400000
+LR : 0.0001
+LOSS : 'L2'
+EMA_EVERY : 100
+START_EMA : 2000
+SAVE_MODEL_EVERY : 5000
+VALIDATE_EVERY : 5000
+VAL_METRIC : 'psnr'
+EMA: 'False'
+CONTINUE_TRAINING : 'False'
+CONTINUE_TRAINING_STEPS :
+
+PRETRAINED_PATH_BETA_PREDICTOR: ' '
+PRETRAINED_PATH_DEPTH_ESTIMATOR : ' '
+PRETRAINED_PATH_DENOISER: ' '
+
+WEIGHT_SAVE_PATH : 'checkpoints'
+TRAIN_PATH : 'train'
+TEST_PATH : 'test'
+VIS_PATH : 'vis'
+BETA_LOSS : 50
+HIGH_LOW_FREQ : 'False'
+OUTPUT_DIR: 'results/run_A7_all_EUVP'
+
+# loss: baseline rec + perceptual, PLUS color consistency 0.05 (selected C2).
+USE_PERCEPTUAL_LOSS : 'True'
+PERCEPTUAL_WEIGHT : 0.1
+USE_FREQUENCY_LOSS : 'False'
+FREQUENCY_WEIGHT : 0.05
+USE_COLOR_LOSS : 'True'
+COLOR_WEIGHT : 0.05
+USE_EDGE_LOSS : 'False'
+EDGE_WEIGHT : 0.05
+
+# test (MODE 0 overrides; canonical CLI uses tools/evaluate.py --val_dir instead)
+NATIVE_RESOLUTION : 'False'
+DPM_SOLVER : 'False'
+DPM_STEP : 20
+SAMPLE_STEPS :
+BATCH_SIZE_VAL : 1
+PATH_TEST_IMG : 'staged/UIEB_test100/input'
+PATH_TEST_GT : 'staged/UIEB_test100/label'
+PATH_TEST_GT_DEPTH : 'staged/UIEB_test100/depth'
+PATH_TEST_IMG_HIST: 'staged/UIEB_test100/histo'
+
+TEST_PATH : 'test'
+VIS_PATH: 'vis'
